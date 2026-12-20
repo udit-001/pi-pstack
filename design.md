@@ -102,11 +102,13 @@ harness adapter has a concrete row to point at for that Cursor term.
 `agents/` is static, not generated: pi-subagents reads it from the package manifest
 (`"pi": {"subagents": {"agents": ["./agents"]}}`) at load time.
 
-## pstack/ (vendored)
+## pstack/ and cursor-team-kit/ (vendored)
 
-The pstack source tree, vendored into this repo at `pstack/` (git clone → copied
-files, no .git). Pinned at a commit (`PINNED_COMMIT`); updated by
-`node scripts/sync-pstack.mjs [ref]`. Vendoring is deliberate: it makes `pi install
+The pstack source tree is vendored at `pstack/`, and the `deslop` skill plus
+LICENSE from `cursor-team-kit/` are vendored at `cursor-team-kit/` (git clone →
+copied files, no .git). Both are pinned at one commit (`PINNED_COMMIT`); updated
+by `node scripts/sync-pstack.mjs [ref]`. `mergeExtraSkills` merges the extra
+`skills/` trees into the pstack source tree before `check`/`adapt`. Vendoring is deliberate: it makes `pi install
 git:github.com/udit-001/pi-pstack` work zero-config (pi clones the whole repo, so
 vendored pstack ships with the install), and keeps the references in the generated
 tree honest.
@@ -115,7 +117,7 @@ tree honest.
 
 ```
 ~/.pi/agent/pi-pstack-gen/
-├── skills/<name>/…       60 pstack skills, adapted
+├── skills/<name>/…       60 pstack skills + deslop, adapted
 ├── agents/…              upstream agents copied alongside for relative links
 ├── docs/guide/…          pstack guide (referenced by poteto-help)
 ├── docs/harness/pi.md    the hand-authored pi adapter doc

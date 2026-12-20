@@ -6,6 +6,7 @@ import {
 	adapt,
 	check,
 	classifySkills,
+	mergeExtraSkills,
 	renameCollidingSkills,
 	type FileEntry,
 	type HarnessConfig,
@@ -111,6 +112,26 @@ describe("classifySkills", () => {
 });
 
 // ─── adapt ───────────────────────────────────────────────────────────────────
+
+describe("mergeExtraSkills", () => {
+	test("merges extra skills and ignores non-skill paths", () => {
+		const base = new Map([["skills/a/SKILL.md", file(`${FM("a")}# A\n`)]]);
+		const extra = new Map([
+			["skills/deslop/SKILL.md", file(`${FM("deslop")}# Deslop\n`)],
+			["LICENSE", file("MIT\n")],
+		]);
+		const out = mergeExtraSkills(base, extra);
+		assert.ok(out.has("skills/a/SKILL.md"));
+		assert.ok(out.has("skills/deslop/SKILL.md"));
+		assert.equal(out.has("LICENSE"), false);
+	});
+
+	test("rejects a colliding extra skill instead of overwriting", () => {
+		const base = new Map([["skills/a/SKILL.md", file(`${FM("a")}# A\n`)]]);
+		const extra = new Map([["skills/a/SKILL.md", file(`${FM("a")}# Other\n`)]]);
+		assert.throws(() => mergeExtraSkills(base, extra), /collides/);
+	});
+});
 
 describe("adapt", () => {
 	test("copies included paths, drops upstream-only files", () => {

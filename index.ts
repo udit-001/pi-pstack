@@ -22,6 +22,7 @@ import {
 	adapt,
 	check,
 	FRONTMATTER,
+	mergeExtraSkills,
 	renameCollidingSkills,
 	type SkillRename,
 	type SourceTree,
@@ -41,6 +42,7 @@ import { buildQuestionnaire, type TuiTheme } from "./questions-tui.ts";
 
 const PKG = dirname(fileURLToPath(import.meta.url));
 const SOURCE_ROOT = join(PKG, "pstack");
+const EXTRA_SOURCE_ROOT = join(PKG, "cursor-team-kit");
 const GENERATED = join(getAgentDir(), "pi-pstack-gen");
 const ADAPTER_DOC_PATH = join(PKG, "harness-data", "pi.md");
 const GENERATED_README_PATH = join(PKG, "harness-data", "generated-readme.md");
@@ -329,13 +331,13 @@ export default function (pi: ExtensionAPI) {
 	const generate = (): SourceTree => {
 		problems = [];
 		try {
-			if (!existsSync(SOURCE_ROOT)) {
+			if (!existsSync(SOURCE_ROOT) || !existsSync(EXTRA_SOURCE_ROOT)) {
 				problems = [
-					`pi-pstack: the vendored pstack tree is missing at ${SOURCE_ROOT}; reinstall the package or run scripts/sync-pstack.mjs from a checkout.`,
+					`pi-pstack: the vendored pstack tree is missing at ${SOURCE_ROOT} or ${EXTRA_SOURCE_ROOT}; reinstall the package or run scripts/sync-pstack.mjs from a checkout.`,
 				];
 				return new Map();
 			}
-			const source = readSource(SOURCE_ROOT);
+			const source = mergeExtraSkills(readSource(SOURCE_ROOT), readSource(EXTRA_SOURCE_ROOT));
 			const found = check(source, CFG.adapterDocText);
 			if (found.length > 0) {
 				problems = found;
@@ -352,6 +354,7 @@ export default function (pi: ExtensionAPI) {
 		const taken = collectTakenSkillNames(event.cwd);
 		const key = JSON.stringify([
 			fingerprintTree(SOURCE_ROOT),
+			fingerprintTree(EXTRA_SOURCE_ROOT),
 			fingerprintFile(ADAPTER_DOC_PATH),
 			fingerprintFile(GENERATED_README_PATH),
 			[...taken].sort(),
@@ -399,7 +402,7 @@ export default function (pi: ExtensionAPI) {
 					: "";
 			const message =
 				problems.length === 0
-					? `pi-pstack: healthy.\nSources: ${SOURCE_ROOT}\nGenerated tree: ${GENERATED}${renameNote}`
+					? `pi-pstack: healthy.\nSources: ${SOURCE_ROOT}, ${EXTRA_SOURCE_ROOT}\nGenerated tree: ${GENERATED}${renameNote}`
 					: `pi-pstack problems (${problems.length}):\n${problems.join("\n")}`;
 			await ctx.ui.notify(message, problems.length === 0 ? "info" : "error");
 		},

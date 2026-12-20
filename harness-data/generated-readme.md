@@ -4,7 +4,7 @@ This folder is generated from the pstack sources vendored inside the pi-pstack p
 
 ## What is in here
 
-- `skills/` — every pstack skill, adapted for pi: most carry a line under their H1 pointing at the pi harness adapter, and relative links into paths this tree omits (Cursor automations, assets) relink to the GitHub `main` URLs instead.
+- `skills/` — every pstack skill plus `deslop` (from cursor-team-kit), adapted for pi: most carry a line under their H1 pointing at the pi harness adapter, and relative links into paths this tree omits (Cursor automations, assets) relink to the GitHub `main` URLs instead.
 - `docs/` — the pstack guide and harness docs, plus `docs/harness/pi.md`, the hand-authored pi adapter mapping every Cursor term to its pi equivalent.
 - `agents/` — upstream pstack agent definitions, adapted to pi-subagents frontmatter.
 - `PI-HARNESS.md` — this file.

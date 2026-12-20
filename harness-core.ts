@@ -263,6 +263,23 @@ function stripCursorModel(text: string): string {
 }
 
 /**
+ * Merge extra skill trees (each rooted at `skills/`) into a pstack source tree.
+ * Used for skills vendored from cursor-team-kit, such as deslop. A name that
+ * already exists in the pstack tree is a hard error, not an overwrite.
+ */
+export function mergeExtraSkills(source: SourceTree, ...extras: SourceTree[]): SourceTree {
+  const next = new Map(source);
+  for (const extra of extras) {
+    for (const [path, entry] of extra) {
+      if (!path.startsWith("skills/")) continue;
+      if (next.has(path)) throw new Error(`extra skill collides with pstack source: ${path}`);
+      next.set(path, entry);
+    }
+  }
+  return next;
+}
+
+/**
  * Turn a pstack source tree into a pi harness tree:
  * copy included paths, inject the adapter preamble into relevant SKILL.md
  * headers, emit the pi adapter doc, and relink markdown that points into
