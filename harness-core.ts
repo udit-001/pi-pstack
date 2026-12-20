@@ -69,8 +69,7 @@ export const CURSOR_TERMS: Term[] = [
   { key: "`resume`", re: /`resume`/ },
   { key: "`file_attachments`", re: /file_attachments/ },
   { key: "claude-", re: /\bclaude-[a-z]+-\d/ },
-  { key: "grok-", re: /\bgrok-\d/ },
-  { key: "gpt-", re: /\bgpt-\d/ },
+  { key: "gemini-", re: /\bgemini-\d/ },
   { key: "inherit-parent", re: /inherit-parent/ },
   { key: "pstack-models.mdc", re: /pstack-models\.mdc/ },
   { key: ".cursor/skills/", re: /\.cursor\/skills/ },
@@ -235,6 +234,35 @@ export function renameCollidingSkills(
 }
 
 /**
+ * Skills that stay model-invocable in pi even though upstream marks them
+ * user-only. poteto-help is the router that intercepts plain-language
+ * questions ("what is poteto?", "how do I use poteto mode?"); hidden from
+ * model selection, the agent never learns pstack exists. Heavy opt-in modes
+ * like poteto-mode keep the upstream flag -- the user invokes those.
+ */
+const MODEL_INVOCABLE: ReadonlySet<string> = new Set(["poteto-help"]);
+
+/** Drop `disable-model-invocation: true` from a SKILL.md's frontmatter. */
+function enableModelInvocation(text: string): string {
+  const fm = text.match(FRONTMATTER);
+  if (!fm || !/^disable-model-invocation:\s*true\s*$/m.test(fm[1])) return text;
+  const body = fm[1].replace(/^disable-model-invocation:\s*true\s*\n?/m, "");
+  return text.replace(FRONTMATTER, () => `---\n${body}\n---`);
+}
+
+/**
+ * Drop a Cursor model slug from an agent's frontmatter. Upstream agents may
+ * pin `model: claude-opus-5-5-xhigh-fast`; pi-subagents would treat that as
+ * a model id, so let the session default or the caller's `model` win.
+ */
+function stripCursorModel(text: string): string {
+  const fm = text.match(FRONTMATTER);
+  if (!fm || !/^model:\s*claude-\S+\s*$/m.test(fm[1])) return text;
+  const body = fm[1].replace(/^model:\s*claude-\S+\s*\n?/m, "");
+  return text.replace(FRONTMATTER, () => `---\n${body}\n---`);
+}
+
+/**
  * Turn a pstack source tree into a pi harness tree:
  * copy included paths, inject the adapter preamble into relevant SKILL.md
  * headers, emit the pi adapter doc, and relink markdown that points into
@@ -269,6 +297,24 @@ export function adapt(source: SourceTree, cfg: HarnessConfig): SourceTree {  con
         bytes: Buffer.from(entry.bytes.toString("utf8").replace(/^(# .*)\n+/m, `$1\n\n${line}\n\n`)),
       },
     );
+  }
+
+  // Strip Cursor model slugs from upstream agent frontmatter.
+  for (const [path, entry] of files) {
+    if (!/^agents\/[^/]+\.md$/.test(path)) continue;
+    const text = entry.bytes.toString("utf8");
+    const next = stripCursorModel(text);
+    if (next !== text) files.set(path, { ...entry, bytes: Buffer.from(next) });
+  }
+
+  // Restore model invocation for allowlisted skills (see MODEL_INVOCABLE).
+  for (const skill of MODEL_INVOCABLE) {
+    const path = `skills/${skill}/SKILL.md`;
+    const entry = files.get(path);
+    if (!entry) continue;
+    const next = enableModelInvocation(entry.bytes.toString("utf8"));
+    if (next !== entry.bytes.toString("utf8"))
+      files.set(path, { ...entry, bytes: Buffer.from(next) });
   }
 
   // Relink markdown pointing to paths the tree omits.

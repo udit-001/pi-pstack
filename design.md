@@ -80,7 +80,7 @@ its own and exists to translate between pi's resource API and the harness module
 complexity lives inside the harness module; the adapter is ~50 lines.
 
 One adapter over the pi seam today. The seam earns its keep by the deletion test,
-not the two-adapter rule: delete the harness module and every one of the 58 skills
+not the two-adapter rule: delete the harness module and every one of the 60 skills
 re-derives its own Cursor-name handling — complexity reappears across many callers.
 Upstream occupies the same seam for Claude Code with its generated harness tree.
 
@@ -115,7 +115,7 @@ tree honest.
 
 ```
 ~/.pi/agent/pi-pstack-gen/
-├── skills/<name>/…       58 pstack skills, adapted
+├── skills/<name>/…       60 pstack skills, adapted
 ├── agents/…              upstream agents copied alongside for relative links
 ├── docs/guide/…          pstack guide (referenced by poteto-help)
 ├── docs/harness/pi.md    the hand-authored pi adapter doc

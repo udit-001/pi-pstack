@@ -145,9 +145,47 @@ describe("adapt", () => {
 		assert.ok(!a.includes("In pi"));
 	});
 
+	test("strips a Cursor model slug from agent frontmatter", () => {
+		const tree = new Map([
+			[
+				"agents/poteto-agent.md",
+				file("---\nname: poteto-agent\nis_background: true\nmodel: claude-opus-5-5-xhigh-fast\n---\nbody\n"),
+			],
+		]);
+		const text = adapt(tree, cfg()).get("agents/poteto-agent.md")!.bytes.toString("utf8");
+		assert.doesNotMatch(text, /^model:/m);
+		assert.match(text, /^is_background: true$/m);
+	});
+
 	test("emits the adapter doc from config", () => {
 		const out = adapt(fixtureTree(), cfg());
 		assert.equal(out.get("docs/harness/pi.md")!.bytes.toString("utf8"), cfg().adapterDocText);
+	});
+
+	test("keeps allowlisted skills model-invocable; others keep the upstream flag", () => {
+		const tree = new Map([
+			[
+				"skills/poteto-help/SKILL.md",
+				file(
+					"---\nname: poteto-help\ndescription: help\ndisable-model-invocation: true\n---\n# Poteto help\n",
+				),
+			],
+			[
+				"skills/poteto-mode/SKILL.md",
+				file(
+					"---\nname: poteto-mode\ndescription: mode\ndisable-model-invocation: true\n---\n# Poteto mode\n",
+				),
+			],
+		]);
+		const out = adapt(tree, cfg());
+		assert.ok(
+			!out.get("skills/poteto-help/SKILL.md")!.bytes.toString("utf8").includes("disable-model-invocation"),
+			"poteto-help must stay model-invocable",
+		);
+		assert.ok(
+			out.get("skills/poteto-mode/SKILL.md")!.bytes.toString("utf8").includes("disable-model-invocation: true"),
+			"non-allowlisted skills keep the upstream flag",
+		);
 	});
 
 	test("relinks markdown that points into omitted paths", () => {

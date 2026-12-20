@@ -1,6 +1,6 @@
 # pi-pstack
 
-Lauren Tan's 58-skill workflow plugin — [pstack](https://github.com/cursor/plugins/tree/main/pstack) — for the [pi coding agent](https://github.com/earendil-works/pi). Install it, type `/skill:<name>`. Cursor terms map to pi; nothing runs until you type a command.
+Lauren Tan's 60-skill workflow plugin — [pstack](https://github.com/cursor/plugins/tree/main/pstack) — for the [pi coding agent](https://github.com/earendil-works/pi). Install it, type `/skill:<name>`. Cursor terms map to pi; nothing runs until you type a command.
 
 ## Install
 
@@ -14,7 +14,7 @@ pi install git:github.com/udit-001/pi-pstack
 
 ## What you get
 
-- **58 skills as pi commands** — they stay out of automatic skill selection by design.
+- **60 skills as pi commands** — they stay out of automatic skill selection by design.
 - **pstack's subagents** — `poteto-agent` and `comment-sicko` load into pi-subagents alongside your own; a pi-only `pstack-readonly` backs the `readonly: true` mapping.
 - **Decision forks in one pass** — the `questionnaire` tool renders 1..n questions as a tabbed picker with confirmed answers.
 - **Cursor-isms mapped** — every Cursor name in every skill has a row in the pi adapter (`docs/harness/pi.md`), enforced by tests; Cursor-only features (Automations, Bugbot) skip with a one-line note.
@@ -23,7 +23,7 @@ pi install git:github.com/udit-001/pi-pstack
 ## Tests
 
 ```bash
-npm test   # node --test: 16 harness invariants + 27 questionnaire tests
+npm test   # node --test: 18 harness invariants + 27 questionnaire tests
 ```
 
 Port internals — the harness module, the questionnaire, vendoring, and the update workflow — are in [design.md](design.md). `automations/` needs the Cursor Automations runtime and is not ported.

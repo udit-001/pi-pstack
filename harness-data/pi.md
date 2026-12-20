@@ -26,13 +26,14 @@ Read this file once per session before you follow any pstack skill. It maps the 
 | `run_in_background: true` | Omit. pi subagents run async by default and wake the parent on completion. |
 | `resume` | Spawn a new agent and paste the earlier result into its brief. |
 | `file_attachments` | List the paths in the brief. |
+| The `model:` line in `poteto-agent`'s file | It holds a Cursor slug; pi-pstack ships its own `poteto-agent` without that line and the generated copy drops it. Never pass the slug as `model`. Use the session model or the `model` on the `subagent` call. |
 
 ## Models
 
 | Cursor | pi |
 | --- | --- |
 | `claude-` family slugs, such as `claude-opus-5-5-xhigh` | Use the closest matching model id your pi session has for that provider and family. Pass `model: "<provider>/<id>"` on the `subagent` call, and append the effort as `:<effort>`: `claude-opus-5-5-xhigh` is `model: "anthropic/claude-opus-4-5:xhigh"`. If you are unsure of the exact id, omit `model` and say so. |
-| A `grok-` or `gpt-` slug, or any other non-Claude slug | Omit `model` so the agent runs on the session default model, and say so. |
+| A `gemini-` slug, or any other non-Claude slug | Omit `model` so the agent runs on the session default model, and say so. |
 | `auto` or `inherit-parent` | Omit `model`. |
 | The `pstack-models.mdc` rule, `~/.cursor/rules/pstack-models.mdc` | pi has no always-applied rule file. If the role value is missing from this table, omit `model` and use the skill's stated default. A user can hand-write `~/.pi/agent/pstack-models.md` and reference its role lines from `~/.pi/agent/AGENTS.md`; setup writes that file with no frontmatter, the `# budget` line, and one line per role, and it is not auto-loaded. |
 | A role value `<model> <effort>`, such as `opus high` | `model: "<provider>/<opus id>:high"`. Effort is the last token, so the budget step works as written. |
@@ -43,7 +44,7 @@ pi has no always-applied rules directory, so `setup-pstack` writes its model cho
 
 - Detect. The detected models are the `provider/<id>` values pi lists (run without arguments the picker shows them). Write a real model as `<provider>/<id> <effort>`.
 - Defaults. Best effort per the Models table.
-- Write. Write `~/.pi/agent/pstack-models.md` with no frontmatter, then the comment lines, the `# budget` line, and one line per role from step 5. Overwrite the whole file. Never put role lines in `AGENTS.md`. Tell the user the file is not auto-loaded; they decide how to reference it.
+- Write. Write `~/.pi/agent/pstack-models.md` with no frontmatter, then the comment lines, the `# defaults: 3` line, the `# budget` line, and one line per role from step 5. Overwrite the whole file. Never put role lines in `AGENTS.md`. Tell the user the file is not auto-loaded; they decide how to reference it.
 
 ## Paths
 
